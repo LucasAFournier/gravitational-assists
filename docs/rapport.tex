@@ -1,0 +1,296 @@
+\documentclass[11pt,a4paper]{article}
+
+\include{En-tête_bis}
+
+%code python
+\usepackage{listings}
+
+%hyperliens
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue}
+
+%bibliographie
+\usepackage{csquotes}
+\usepackage[autocite=superscript,sortcites=true,backend=biber,style=numeric]{biblatex}
+\DeclareCiteCommand{\supercite}[\mkbibsuperscript]{	
+	\iffieldundef{postnote}
+	{}
+	{}
+	}	
+	{\bibopenbracket%
+	\usebibmacro{citeindex}%
+	\usebibmacro{cite}%
+	\bibclosebracket}
+	
+
+\usepackage{flafter}
+
+\addbibresource{bib2.bib}
+
+%mise en page
+\usepackage[left=2.5cm, right=2.5cm, top=3cm,bottom=3cm]{geometry}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\lfoot{\scriptsize Assistance Gravitationnelle}
+\cfoot{\thepage}
+\rfoot{\scriptsize Lucas Fournier \# 11029}
+\renewcommand{\headrulewidth}{0.15mm} \renewcommand{\footrulewidth}{0.15mm}
+
+\newcommand{\g}{\color[HTML]{4D804D}}
+\newcommand{\y}{\color[HTML]{FFBB00}}
+\renewcommand{\r}{\color[HTML]{CC3333}}
+\newcommand{\cy}{\color[HTML]{21A9A7}}
+
+\definecolor{codegreen}{rgb}{0,0.67,0}
+\definecolor{codegray}{rgb}{0.68,0.68,0.68}
+\definecolor{codepurple}{rgb}{0.78,0.44,0.88}
+
+\date{}
+\author{}
+
+\begin{document}
+
+\renewcommand{\labelitemi}{$\diamond$}
+
+\lhead{}\rhead{}
+
+\begin{center}
+\includegraphics[width=16cm]{image3.png}
+\end{center}
+\vspace{1.5cm}
+
+\par Les sondes interplanétaires sont d'importance capitale dans la compréhension des phénomènes physiques dans notre système solaire. Celles-ci sont envoyées sur des orbites à grande excentricité, nécessitant de ce fait systématiquement une ou plusieurs assistances gravitationnelles. En nous aidons seulement des lois de Kepler que nous exploiterons dans leur forme la plus complète, nous justifions du point de vue théorique la trajectoire retenue pour une sonde effectuant sept assistances gravitationnelles, la sonde solaire américaine \textit{Parker}.
+
+
+\section*{Introduction}
+
+\par La sonde solaire \textit{Parker} (PSP), précédemment dénommée \textit{NASA Solar Probe} puis \textit{Solar Probe Plus}, a été lancée par la NASA en août 2018 après près de soixante années de préparations afin d'observer la couronne solaire. Son objectif étant d'étudier l'échauffement de celle-ci avant que le vent solaire avant qu'il soit accéléré, elle va entrer dans la dernière zone inexplorée du système solaire en se rapprochant à moins de 0.2 UA du Soleil (l'équivalent de dix rayons solaires) et va subir des vitesses jusque là jamais atteintes par un objet créé par l'homme en allant jusqu'à 190 km/s. C'est pourquoi cette mission historique se démarque des autres par les défis relevés et la difficulté de conception de sa trajectoire.
+\par Après avoir rappelé quelques notions d'astrodynamique keplerienne et introduit un diagramme vitesse-orbite (\hyperlink{1}{\textbf{1  Astrodynamique keplerienne}}), nous étudierons les assistances gravitationnelles avec Vénus auxquelles la sonde va procéder pour se rapprocher du Soleil sans utiliser de carburant, qui sont des collisions élastiques avec un objet massif en mouvement (\hyperlink{2}{\textbf{2  Collision de Rutherford}}). Nous nous intéresserons à la façon de planifier du point de vue théorique la trajectoire de la sonde (\hyperlink{3}{\textbf{3  Orbites résonantes et non-résonantes}}) pour finalement la comparer à celle simulée informatiquement et à celle que la sonde a effectivement suivie (\hyperlink{4}{\textbf{4  Simulation et pertinence du modèle}}). En annexe, on trouvera une bibliographie complète (\hyperlink{A}{\textbf{A. Bibliographie}}) et une liste des notations utilisées ainsi que des figures (\hyperlink{B}{\textbf{B. Notations et figures}}).
+\par Nous essaierons donc de répondre successivement aux questions suivantes :
+\begin{itemize}
+\item Dans quelles situations le recours à l'assistance gravitationnelle est-il indispensable ?
+\item Pourquoi faut-il sept assistances gravitationnelles avec Vénus et peut-on prévoir la trajectoire suivie ?
+\item En quelle mesure notre modèle est-il pertinent ?
+\end{itemize}
+Nous nous appuierons sur un cahier des charges fictif (\hyperlink{tab1}{\textsc{Table 1}}) pour atteindre l'objectif final :
+\begin{center}
+\textbf{Mettre au point une trajectoire utilisant plusieurs assistances gravitationnelles et évaluer la pertinence du modèle.}
+\end{center}
+
+
+\newpage
+\lhead{}\rhead{}
+
+
+\hypertarget{1}{\section{Astrodynamique keplerienne}}
+
+\paragraph{Première loi de Kepler :} Une masse $m$ soumise seulement à une force gravitationnelle exercée par une masse $M\gg m$ décrit une trajectoire conique dans le référentiel associé à $M$ (\hyperlink{fig1}{\textsc{Figure 1}},\hyperlink{fig2}{\textsc{Figure 2}}) qui, dans le plan écliptique, a pour \autocite{b1}équation (notations en \hyperlink{B}{annexe}) :
+$$\framebox{$\ds r(\theta)=\frac{a(1-\epsilon^2)}{1+\epsilon\cos\theta}$}\hspace{1.5cm}a=-\frac{\mu}{2E}\hspace{1.5cm}\epsilon^2=1+\frac{2E\sigma^2}{\mu^2}$$
+\paragraph{Diagramme vitesse-orbite :} On considère une orbite coupant le cercle de rayon $R$ centré en $M$ avec une vitesse $\vec{v}=v_r\vec{u}_r+v_\theta\vec{u}_\theta$. Alors
+$$\frac{a(1-\epsilon^2)}{R}=\frac{\sigma^2}{\mu R}=\frac{v_\theta^2}{v_0^2}\hspace{2cm}\epsilon=\sqrt{1+\frac{v_\theta^2}{v_0^4}\left(v_r^2+v_\theta^2-2v_0^2\right)}$$
+$$\framebox{$\ds \frac{r_{p,a}}{R}=\frac{a(1-\epsilon^2)}{R(1\pm\epsilon)}=\frac{v_\theta^2}{v_0^2}\left[\,1\pm\sqrt{1-\frac{v_\theta^2}{v_0^2}\left(2-\frac{v_r^2+v_\theta^2}{v_0^2}\right)}\,\right]^{-1}$}\text{\autocite{a1}}$$
+Ainsi, la seule connaissance du vecteur vitesse en $r=R$ fournit l'orbite de $m$ (à une rotation autour de $M$ près). Cette relation est visible sur le diagramme vitesse-orbite général fourni en annexe, \hyperlink{diag1}{\textsc{Diagramme 1}}, qui sera notre support théorique tout du long. Par exemple, en prenant $v_\theta=0.8\,v_0$ et $v_r=0.6\,v_0$, on lit $r_p=0.4\,R$ et $r_a=1.6\,R$. Plusieurs remarques : \begin{itemize}
+\item d'abord, le fait que pour $\norm{\vec{v}}\rightarrow \sqrt{2}v_0$, $r_a\rightarrow+\infty$, ce qui correspond au passage d'une orbite elliptique à une orbite parabolique puis hyperbolique, représenté par une ligne de pointillés en gras.
+\item pour $\vec{v}\parallel\vec{u}_\theta$, l'orbite \og affleure \fg{} le cercle de rayon $R$ sans le couper et devient circulaire de rayon $R$ pour $\vec{v}=v_0\vec{u}_\theta$.
+\end{itemize}
+\paragraph{Première orbite :} Pour représenter l'orbite de la sonde PSP lorsqu'elle quitte la zone d'influence de la Terre, on prend $R=R_t=1\,\text{UA}$, $v_0=v_{0,t}=29.8\,\text{km}\cdot\text{s}^{-1}$ et on trace le vecteur vitesse récupéré sur la base de données \autocite{o2}NAIF. On obtient alors le \hyperlink{dia2}{\textsc{Diagramme 2}}.
+\paragraph{Nécessité d'une assistance gravitationnelle :} On lit sur le diagramme 2 que pour respecter l'exigence (1.1) sans avoir recours à l'assistance gravitationnelle, il faudrait avoir $\Delta v_t>\Delta v_{\rightarrow 0.046\,\text{UA}}=0.71\,v_0=21\,\text{km}\cdot\text{s}^{-1}$, ce qui est impossible à atteindre ! En effet, d'une part, c'est presque le double de la vitesse nécessaire pour quitter le système solaire égale à $\Delta v_{\rightarrow\infty}=(\sqrt{2}-1)v_0=12.3\,\text{km}\cdot\text{s}^{-1}$. D'autre part, la vitesse relative étant donnée par l'équation dite de propulsion 
+$$\Delta v_t=v_e\,\ln\left(1+\frac{m_\text{carb}}{m_\text{sèche}}\right)\;,\;\;v_e\approx 4.1\,\text{km}\cdot\text{s}^{-1}$$
+pour atteindre $0.046\,\text{UA}$, il faudrait avoir
+$$\restrict{\frac{m_\text{carb}}{m_\text{sèche}}}{0.046\,\text{UA}}=\frac{\ds\exp\left(\frac{\Delta v_{\rightarrow0.046\,\text{UA}}}{v_e}\right)-1}{\ds\exp\left(\frac{\Delta v_t}{v_e}\right)-1}\cdot\restrict{\frac{m_\text{carb}}{m_\text{sèche}}}{\text{réel}}=8.3\cdot\restrict{\frac{m_\text{carb}}{m_\text{sèche}}}{\text{réel}}$$
+ce qui, compte tenu de l'exigence (2.1), rend l'assistance gravitationnelle nécessaire !
+
+\hypertarget{2}{\section{Collision élastique de Rutherford}}
+
+\paragraph{Angle de collision élastique :} On considère une masse $m\ll M$ qui arrive de l'infini avec une vitesse $\vec{v}_i$ et qui suit une trajectoire hyperbolique d'excentricité $\epsilon>1$ comme schématisé sur la \hyperlink{fig3}{\textsc{Figure 3}}. Alors si $\theta_i$ (resp. $\theta_f$) est l'angle initial (resp. final) et si $\Delta\theta$ est l'angle de déviation,
+$$\abs{\cos\theta_i}=\abs{\cos\theta_f}=\frac{1}{\epsilon}\;\;,\;\;\abs{\Delta\theta}=2\abs{\theta_i}-\pi\;\;\impl\;\;\sin\left(\frac{\abs{\Delta\theta}}{2}\right)=\frac{1}{\epsilon}$$
+$$\frac{r_p}{a}=\abs{\frac{a(1-\epsilon^2)}{a(1+\epsilon)}}=\epsilon-1\;\;\impl\;\;\epsilon=1+\frac{2Er_p}{\mu}=1+\frac{v_i^2r_p}{\mu}$$
+$$\framebox{$\ds\sin\left(\frac{\abs{\Delta\theta}}{2}\right)=\frac{1}{1+2(v_i/v_{\infty,p})^2}$}\;\;,\;\;v_{\infty,p}=\sqrt{\frac{2\mu}{r_p}}$$
+On voit alors que $\abs{\Delta\theta}$ croît lorsque $r_p$ décroît. Or dans le cas de planètes, $r_p$ ne peut être inférieur à une certaine valeur, déterminée par le rayon de celle-ci et l'épaisseur de son atmosphère. Dans le cas de Vénus, on peut considérer $r_{p,\max}=400\,\text{km}$, ce qui donne \framebox{$\abs{\Delta\theta}_{\max}=9.7\,^\circ$}. On peut maintenant répondre partiellement à la deuxième question :
+\paragraph{Détermination du nombre minimal d'assistances gravitationnelles :} Sur le \hyperlink{diag3}{\textsc{Diagramme 3}}, on a reporté l'orbite initiale de la sonde obtenue sur le diagramme 2 (remarquons que le vitesse vitesse a évidemment changé puisque la sonde n'est pas au même endroit). La collision étant élastique, la vitesse est constante en module et reste sur l'arc de collision en pointillés rouges. Pour arriver à $r_p=0.046\,\text{UA}$, on mesure alors un angle de $\abs{\Delta\theta}=50.2\,^\circ=5.18\cdot\abs{\Delta\theta}_{\max}$ : il faut effectuer au moins six assistances gravitationnelles avec Vénus !
+
+\hypertarget{3}{\section{Orbites résonantes et non-résonantes}}
+
+On voudrait maintenant prévoir les orbites successives de la sonde i.e. les angles de déviations pour que la sonde puisse rencontrer Vénus assez de fois pour s'approcher du Soleil. Nous allons pour cela d'abord étudier le cas des orbites résonantes puis celui, mois évident, des orbites non-résonantes.
+
+\subsection{Orbites résonantes}
+
+\par La troisième loi de Kepler affirme que $T\propto a^{3/2}$ donc pour que PSP et Vénus se rejoignent de nouveau au même endroit (orbite résonante), il faut donc que
+$$\frac{T}{T_v}=\left(\frac{a}{R_v}\right)^{3/2}=\frac{m}{n}\;\;,\;\;(m,n)\in\N^*\times\N^*$$
+Exprimons cette condition à l'aide de la vitesse uniquement : 
+$$\frac{v(r=R)}{v_0}=\sqrt{\frac{2v_0^2-\frac{\mu}{a}}{v_0^2}}=\sqrt{2-\frac{R_v}{a}}\;\;\impl\;\;\framebox{$\ds\frac{v_{m,n}}{v_0}=\sqrt{2-\left(\frac{m}{n}\right)^{-2/3}}$}$$
+Une résonance $(m:n)$ correspond donc à une norme de vitesse donnée (dans le référentiel héliocentrique). Or nous intéressent ici les orbites nécessitant peu d'orbites de Vénus afin d'accéder rapidement à la zone à étudier : le \hyperlink{dia4}{\textsc{Diagramme 4}} montre les orbites résonantes pour $n\leq 9$ ($9\cdot T_v\approx5.5$ ans terrestres). On voit alors que si l'on emprunte uniquement des orbites résonantes, avec l'exigence d'angle maximal de $9.7^\circ$, il faut au moins $16\cdot T_v\approx 10$ années pour atteindre $r_p=0.046\,\text{UA}$, ce qui ne respecte pas l'exigence (1.2) : il faut avoir recours à des orbites non-résonantes.
+
+\subsection{Orbites non-résonantes}
+
+\par L'orbite elliptique de la sonde intersecte celle de Vénus en deux points : une fois lorsque la sonde se dirige vers le Soleil (rendez-vous \textit{intérieur}) et une fois lorsqu'elle s'en éloigne (rendez-vous \textit{extérieur}). Les orbites non-résonantes sont celles qui relient deux points distincts.
+
+\paragraph{Équation de Kepler :} En intégrant la deuxième loi de Kepler entre $t_p$, l'instant auquel le périhélie est atteint, et $t$, on obtient l'équation du même nom :
+$$E(t)-\epsilon\sin E(t)\equiv\frac{2\pi}{T}(t-t_p)\mod 2\pi$$
+où $E$ est l'anomalie excentrique (cf \hyperlink{fig1}{\textsc{Figure 1}}). L'équation en $E$ est transcendante, on ne peut que calculer des valeurs numériques.
+
+\paragraph{Orbites non-résonantes :} On suppose qu'un rendez-vous a lieu avec Vénus à $t_0$. Dans notre situation, $\Delta v_v$ étant fixé et connu, toutes les grandeurs peuvent s'exprimer seulement à l'aide de l'angle $\alpha$ que fait $\Delta\vec{v}_v$ avec $\vec{u}_\theta$ en $t_0$ :
+$$\tilde{v}_r(\alpha)=\frac{\sin\alpha\cdot\Delta v_v}{v_0}\;\;;\;\;\tilde{v}_\theta(\alpha)=\frac{v_0+\cos\alpha\cdot\Delta v_v}{v_0}\;\;;\;\;\tilde{v}(\alpha)=\sqrt{\tilde{v}_r(\alpha)^2+\tilde{v}_\theta(\alpha)^2}$$
+$$\epsilon(\alpha)=\sqrt{1-\tilde{v}_\theta^2(2-\tilde{v}^2)}\;\;;\;\;\theta(\alpha)=\arccos\left[\frac{\tilde{v}_\theta^2-1}{\sqrt{1-\tilde{v}_\theta^2(2-\tilde{v}^2)}}\right]$$
+$$E(\alpha)=2\arctan\left[\sqrt{\frac{1-\epsilon(\alpha)}{1+\epsilon(\alpha)}}\tan\frac{\theta(\alpha)}{2}\right]$$
+\par Les orbites qui suivent un rendez-vous intérieur et qui réalisent un rendez-vous extérieur durant la $m$-ème orbite de Vénus et la $n$-ème orbite de la sonde vérifient :
+$$E(t_0)-\epsilon\sin E(t_0)\equiv\left(\frac{a}{R_v}\right)^{-3/2}\big[(m+1)\pi-\theta(t_0)\big]-(n-1)\pi\mod 2\pi$$
+On définit alors les fonctions $f_{m,n}$ par
+$$f_{m,n}(\alpha):=\frac{E(\alpha)-\epsilon(\alpha)\sin E(\alpha)}{\big(\frac{a(\alpha)}{R_v}\big)^{-3/2}\big[(m+1)\pi-\theta(\alpha)\big]-(n-1)\pi\mod 2\pi}$$
+\par De même, les orbites suivant un rendez-vous extérieur et réalisant un rendez-vous intérieur durant la $m$-ème orbite de Vénus et la $n$-ème orbite de la sonde vérifient :
+$$E(t_0)-\epsilon\sin E(t_0)\equiv n\pi-\left(\frac{a}{R_v}\right)^{-3/2}\big[\theta(t_0)+(m-2)\pi\big]\mod 2\pi$$
+et on définit les fonctions $g_{m,n}$ par 
+$$g_{m,n}(\alpha):=\frac{E(\alpha)-\epsilon(\alpha)\sin E(\alpha)}{n\pi-\big(\frac{a(\alpha)}{R_v}\big)^{-3/2}\big[\theta(\alpha)+(m-2)\pi\big]\mod 2\pi}$$
+\par Afin de déterminer les angles permettant des orbites non-résonantes, on détermine les intersections de ces courbes avec $y=1$ comme représenté sur les \hyperlink{fig4}{\textsc{Figures} 4 et 5}. Par exemple, on voit que pour $\alpha=131.3^\circ$, si la sonde a un rendez-vous intérieur avec Vénus, elles se rencontrent à nouveau pendant la première orbite de Vénus et la deuxième orbite de PSP.
+
+\paragraph{Trajectoire suivie :} Les orbites non-résonantes supplémentaires déterminées précédemment permettent alors de compléter les \og trous \fg{} afin d'atteindre $0.046\,\text{UA}$ uniquement à l'aide d'assistances gravitationnelles avec Vénus (noter qu'il faut nécessairement alterner les orbites non-résonantes \og intérieur-extérieur \fg{} et \og extérieur-intérieur \fg{}). Les orbites successives nommées de \textit{a} à \textit{i} sont représentées sur le \hyperlink{dia5}{\textsc{Diagramme 5}}.
+\par Nous allons pour finir évaluer la précision de ce modèle et voir si une simulation informatique peut affiner les résultats.
+
+\hypertarget{4}{\section{Simulation et pertinence du modèle}}
+
+\par Afin d'apprécier la pertinence du modèle, nous avons d'abord comparé avec les données provenant de la banque de données du \autocite{o1}JPL. L'orbite suivie calculée par la NASA ainsi que quelques paramètres sont représentés sur la \hyperlink{fig6}{\textsc{Figure 6}}. On y remarque nettement l'effet des sept assistances gravitationnelles sur les paramètres orbitaux.
+\paragraph{Simulation \textsc{Python} :} Nous avons effectué deux simulations \textsc{Python} de la trajectoire de la sonde en nous aidant de \autocite{o2}vidéos et de \autocite{a2,a3}données, code qui est partiellement fourni en \hyperlink{cod}{Annexe}. Les caractéristiques des simulations sont données dans la \hyperlink{tab2}{\textsc{Table 2}}. Le tracé comporte 9 millions de points sur la durée août 2018 - janvier 2025 qui est tronçonnée pour chaque orbite de \textit{a} à \textit{h}. La technique de calcul perturbatif utilisé est celle d'Encke.
+\paragraph{Résultats :} Pour évaluer la précision des simulations, on a tracé en \hyperlink{fig7}{\textsc{Figure 7}} l'écart relatif en \textit{position} au cours du temps. On remarque que pour les orbites allant jusqu'à \textit{e}, la précision est environ inférieure à 1\% mais augmente significativement à cause des fortes perturbations lors des approches du Soleil et des rectifications pour les compenser qui ne sont pas prises en compte dans les simulations. Il y a peu de différences entre les résultats des deux simulations.
+\par Pour comparer à nos résultats théoriques, on compare les vecteurs vitesses à l'approche de Vénus, avant et après l'assistance, comme montré sur la \hyperlink{fig8}{\textsc{Figure 8}}. L'écart relatif est raisonnable compte tenu des approximations (moins de 2.5\% de \textit{a} à \textit{d} et moins de 7\% pour les autres). Il faut toutefois avoir recours à des simulations, bien plus précises (0.2\% excepté pour \textit{g}), pour respecter l'exigence (1.3) qui est déjà bien généreuse.
+\paragraph{Sources d'imprécisions :} Les simulations omettent certaines sources de perturbations, mais le facteur aggravant est la présence de rectifications effectuées par la NASA qui sont difficiles à prendre en compte informatiquement et encore plus théoriquement. De plus, l'assistance gravitationnelle étant un phénomène intense, une petite imprécision lors de l'approche résulte en une grande erreur après le rendez-vous.
+
+\section*{Conclusion}
+
+Cette étude a permis de montrer avec élégance et de façon visuelle les possibilités et la nécessité de l'assistance gravitationnelle du point de vue théorique en nous aidant seulement des lois de Kepler. Le déroulement de cette mission a pu être reconstitué en sachant uniquement les exigences du cahier des charges, à l'aide des orbites résonantes et non-résonantes et avec une précision raisonnable. Les simulations effectuées sont prometteuses (compte tenu de la complexité de la mission\autocite{a3}) et justifient l'utilisation de super-calculateurs par les agences spatiales pour planifier de telles trajectoires.
+
+
+\newpage
+
+
+\hypertarget{A}{\section*{A. Bibliographie}}
+
+\nocite{*}
+\printbibliography
+
+\newpage
+
+\hypertarget{B}{\section*{B. Notations et figures}}
+
+\subsection*{Notations}
+
+\begin{tabbing}
+\hspace{8cm}\=\kill
+ $a$ : demi-grand axe \>  $\sigma$ : moment cinétique spécifique \\
+ $\epsilon$ : excentricité \> $E$ : énergie spécifique \\
+ $\theta$ : anomalie vraie \> $\mu$ : paramètre orbital $(GM)$ \\
+ $r_p$ : périhélie \> $v_0$ : vitesse caractéristique $(\sqrt{\mu/R})$ \\
+ $r_a$ : apohélie
+ 
+\end{tabbing} 
+
+\subsection*{Figures}
+
+\vspace*{-0.5cm}
+\begin{table}[htp]
+\caption{\hypertarget{tab1}{Cahier des charges fictif}}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll} 
+\hline
+\multirow{3}{*}{Spécifications
+  de l’orbite désirée}                               & \begin{tabular}[c]{@{}l@{}}Distance au Soleil\\\textit{Observer et mesurer le vent solaire avant qu’il ne soit accéléré}\\(1.1)\end{tabular}                                                        & $r_p<0.046\,\text{UA}$                                          \\
+                                                                                    & {\cellcolor[rgb]{0.949,0.949,0.949}}\begin{tabular}[c]{@{}>{\cellcolor[rgb]{0.949,0.949,0.949}}l@{}}Rapidité de mise en orbite\\\textit{Obtenir des résultats expérimentaux}\\(1.2)\end{tabular} & {\cellcolor[rgb]{0.949,0.949,0.949}}~$\Delta t_{0.046\,\text{UA}}<8\text{ ans}$  \\
+                                                                                    & \begin{tabular}[c]{@{}l@{}}Précision de calcul d’orbite\\\textit{Peu de rectifications d’orbite}\\(1.3)\end{tabular}                                                                             & ~$\frac{\Delta v}{v},\frac{\Delta r}{r}<0.01$                 \\ 
+\hline
+\rowcolor[rgb]{0.949,0.949,0.949} {\cellcolor[rgb]{0.949,0.949,0.949}}              & \begin{tabular}[c]{@{}>{\cellcolor[rgb]{0.949,0.949,0.949}}l@{}}Charge utile\\\textit{Masse des instruments de mesure}\\(2.1)\end{tabular}                                                       & ~$m_\text{sèche}=665\,\text{kg}$                                             \\
+\multirow{-2}{*}{{\cellcolor[rgb]{0.949,0.949,0.949}}Spécifications
+  du satellite} & \begin{tabular}[c]{@{}l@{}}Surfaces\\\textit{Perturbations des radiations solaires}\\(2.2)\end{tabular}                                                                                          & $S=4.47\,\text{m}^2,\eta=\frac{1}{3}$                           \\
+\hline
+\end{tabular}
+}
+\end{table}
+
+\hspace*{-0.6cm}\input{figures/ellipse2.pdf_tex}
+\input{figures/hyperbole2.pdf_tex}
+\begin{center}
+\hypertarget{fig1}{\textsc{Figure 1 :}} Paramètres d'une ellipse\hspace{2cm}
+\hypertarget{fig2}{\textsc{Figure 2 :}} Paramètres d'une hyperbole
+\vspace{0.5cm}
+\input{figures/Collision.pdf_tex}
+\\\hypertarget{fig3}{\textsc{Figure 3 :}} Schéma d'une collision élastique
+\end{center}
+
+
+\newpage
+
+
+\begin{center}
+\vspace*{-1cm}
+\hypertarget{dia1}{\textsc{Diagramme 1 :}} Diagramme vitesse-orbite général
+\input{figures/EV1b.pgf}
+\input{figures/EV2b.pgf}\input{figures/EV3b.pgf}
+\vspace*{-1cm}\hypertarget{dia2}{\small\textsc{Diagramme 2 :}} {\small Centré sur la Terre}\hspace{2cm}\hypertarget{dia3}{\small\textsc{Diagramme 3 :}} {\small Centré sur Vénus}
+\end{center}
+
+
+\newpage
+
+
+\begin{center}
+\vspace*{-1cm}
+\input{figures/EV5b.pgf}
+\input{figures/EV6b.pgf}
+\hypertarget{dia4}{\small\textsc{Diagramme 4 :}} {\small Orbites résonantes}\hspace{2cm}
+\hypertarget{dia5}{\small\textsc{Diagramme 5 :}} {\small Orbites successives}
+\vspace*{-0.2cm}\input{figures/non-resonant orbits_b.pgf}
+\hypertarget{fig4}{\small\textsc{Figure 4 :}} {\small Angles permettant une orbite non-résonante \og intérieur-extérieur \fg{}}
+\vspace*{-0.2cm}\input{figures/non-resonant orbits 2_b.pgf}
+\hypertarget{fig5}{\small\textsc{Figure 5 :}} {\small Angles permettant une orbite non-résonante \og extérieur-intérieur \fg{}}
+\end{center}
+
+
+\newpage
+
+
+\begin{center}
+\vspace*{-5cm}
+\hspace*{-0.7cm}
+\input{figures/Orbites successives de PSPb.pgf}
+\vspace*{-4cm}\vphantom{1cm}
+\input{figures/Parametres orbitauxb.pgf}
+\hypertarget{fig6}{\textsc{Figure 6 :}} Orbite réelle de la sonde PSP ainsi que quelques paramètres orbitaux
+\end{center}
+
+
+\newpage
+
+
+\begin{center}
+\input{figures/distance2.pgf}
+\hypertarget{fig7}{\textsc{Figure 7 :}} Écart relatif entre la trajectoire simulée, sans radiation (orange) ou avec radiation solaire (bleu), et la trajectoire réelle
+\input{figures/vitesses2b.pgf}
+\hypertarget{fig8}{\textsc{Figure 8 :}}  Écart relatif des vitesses à l’approche de Vénus pour les orbites \textit{a} à \textit{g} par rapport à la trajectoire réelle
+\begin{table}
+\caption{\hypertarget{tab2}{Résumé des phénomènes pris en compte}}
+\centering
+\arrayrulecolor[rgb]{0.498,0.498,0.498}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|lll}
+\multicolumn{1}{l}{\textit{~}}                    & \textit{Modèle théorique}             & \textit{Simulation 1}                 & \textit{Simulation 2}                  \\ 
+\hline
+\textit{Excentricité et inclinaison des planètes} & {\cellcolor[rgb]{0.949,0.949,0.949}}~ & {\cellcolor[rgb]{0.949,0.949,0.949}}X & {\cellcolor[rgb]{0.949,0.949,0.949}}X  \\
+\textit{Interaction à plus d’un corps à la fois}  & ~                                     & X                                     & X                                      \\
+\textit{Radiation solaire}                        & {\cellcolor[rgb]{0.949,0.949,0.949}}~ & {\cellcolor[rgb]{0.949,0.949,0.949}}~ & {\cellcolor[rgb]{0.949,0.949,0.949}}X  \\
+\textit{Influence de Jupiter}                     & ~                                     & ~                                     & X                                      \\
+\textit{Masses non réduites à un point}           & {\cellcolor[rgb]{0.949,0.949,0.949}}~ & {\cellcolor[rgb]{0.949,0.949,0.949}}~ & {\cellcolor[rgb]{0.949,0.949,0.949}}~  \\
+\textit{Relativité, force de Laplace}             & ~                                     & ~                                     & ~                                     
+\end{tabular}
+}
+\arrayrulecolor{black}
+\end{table}
+
+\end{center}
+
+
+\newpage
+
+
+\lstinputlisting[language=python,basicstyle=\ttfamily\scriptsize,keywordstyle=\color{codepurple},breaklines,numbers=left,frame=left,
+numberstyle=\tiny,commentstyle=\color{codegray},stringstyle=\color{codegreen}\itshape,captionpos=t,caption=\hypertarget{cod}{Code \textsc{Python} élaboré}]{python_code.py}
+
+\end{document}

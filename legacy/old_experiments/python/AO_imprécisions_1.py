@@ -1,0 +1,157 @@
+##################################################
+# import package
+import numpy as np
+import matplotlib.pyplot as plt
+#import datetime
+#import math as m
+#from scipy.integrate import ode
+from mpl_toolkits.mplot3d import Axes3D
+import spiceypy as spice
+from matplotlib.animation import FuncAnimation
+
+# import data
+from sys import path
+path.append('../python_tools')
+import planetary_data as pd
+from OrbitPropagator3 import OrbitPropagator as OP
+from OrbitPropagator3 import null_perts
+import tools as t
+import spice_tools as st
+from animation_tools2 import plot_animated_orbits as ao
+
+# plt.style.use('default')
+plt.style.use('dark_background')
+##################################################
+
+figsize=(10,10)
+
+# central body
+cb=pd.sun
+
+# reference frame of data
+FRAME='J2000'
+
+# observer of planetary bodies
+OBSERVER='SUN'
+
+# date of launch
+date_ref='2018-Aug-12 08:17:00.0000 TDB'
+
+flyby1='2018-Oct-03 08:00:00.0000 TDB'
+flyby2='2019-Dec-26 18:00:00.0000 TDB'
+flyby3='2020-Jul-11 03:00:00.0000 TDB'
+flyby4='2021-Feb-20 20:00:00.0000 TDB'
+flyby5='2021-Oct-16 09:00:00.0000 TDB'
+flyby6='2023-Aug-21 11:00:00.0000 TDB'
+flyby7='2024-Nov-06 18:00:00.0000 TDB'
+
+date0='2018-Aug-14 10:00:00.0000 TDB'
+date1='2025-Jan-01 10:00:00.0000 TDB'
+
+spice.furnsh('../data/spice_data/latest_leapseconds.tls')
+spice_date0=spice.str2et(date0)
+spice_date1=spice.str2et(date1)
+
+# total steps of ephemeris data
+# STEPS=int(spice_date1-spice_date0)//(3600)+1
+# ind0=int(spice_date0-spice_date_ref)//(3600)+1
+STEPS=50000
+n_per_frame=50
+
+# perturbations
+perts=null_perts()
+perts['n_bodies']=[pd.venus]
+mass=685 # kg
+
+# random
+d_min=pd.venus['radius']*1.67 # km
+
+deg2rad=np.pi/180
+rad2deg=1/deg2rad
+
+v0=35.02 # Venus [km.s-1]
+delta_v=23.4 # Venus [km.s-1]
+alpha=119.7*deg2rad # angle [rad]
+
+if __name__=='__main__' :   
+    
+    # load mspiakernel for solar system ephemeris
+    spice.furnsh('../data/spice_data/psp_kernel_1.tm')      
+    
+    # get data from ephemeris file
+    # ids,names,tcs_sec,tcs_cas=st.get_objects(['../data/spice_data/Parker_Solar_Probe_0.spk'],keywords=['SOLAR'],display=True)
+    
+    # tcs_sec=(587333820,803272620)
+    
+    # create time array for ephemeris data for all bodies (assume all are the same)
+    times=st.tc2array((spice_date0,spice_date1),STEPS)
+
+    # ephemeris of PSP
+    psp_states=st.get_ephemeris_data('SOLAR PROBE PLUS',times,"ECLIPJ2000",OBSERVER)
+    psp_rs=psp_states[:,:3]
+    
+    # ephemeris of Venus
+    # venus_states=st.get_ephemeris_data('VENUS BARYCENTER',times,'ECLIPJ2000',OBSERVER)
+    
+    # initial conditions
+    state0=psp_states[0]
+    # e_r=state0[:3]/t.norm(state0[:3])
+    # e_theta=np.cross(np.array([0,0,1]),e_r)
+    # state0[3:6]=np.sin(alpha)*delta_v*e_r+(v0+np.cos(alpha)*delta_v)*e_theta
+    state0=state0.tolist()
+    
+    # propagated orbit
+     # classic
+    # op1=OP(state0,times[-1]-times[0],STEPS,coes=False,date0=spice_date0,propagator='lsoda',perts=perts)
+     # no perts
+    # op2=OP(state0,times[-1]-times[0],STEPS,coes=False,date0=spice_date0,propagator='lsoda')
+     # rectification
+    # op=OP(state0,times[-1]-times[0],STEPS,coes=False,date0=spice_date0,propagator='lsoda',perts=perts,rectification_ephemeris=psp_states)
+    
+    # plot COEs
+    # op.calculate_coes()
+    # op.plot_coes(show_plot=True,days=True)   
+    # psp_coes=t.calculate_coes(psp_states)
+    # t.plot_coes(psp_coes,times-times[0],save_plot=False,title='Parametres orbitaux',figsize=figsize,show_plot=False,days=True,rel=False)
+    
+    # plot distance
+    # t.plot_distance(pd.psp['ephemeris'][:,:3],times,planet=pd.venus,hours=True)
+    # t.plot_distance(psp_rs,times,planet=pd.venus)
+    # t.plot_distance(op.rs[:len(times),:],times,planet=pd.venus,hours=True)
+    # t.plot_distance(op.rs[:STEPS,:],np.array(times)-times[0],_cb_states=psp_rs,show_plot=True,days=True,title=str(perts['A_srp']))
+    
+    # plot altitude
+    # t.plot_alts(pd.psp['ephemeris'][:,:3],times-times[0],hours=True)
+    # t.plot_alts(psp_states[:,:3],times-times[0],days=True)
+    
+    # plot velocity
+    # t.plot_velocity(psp_states,times-times[0],hours=True,show_plot=True)
+    # t.plot_velocity(op.rs[:STEPS,:],times-times[0],hours=True,show_plot=True)
+    
+    # plot acceleration
+    # t.plot_acceleration(psp_states[:,:3],times-times[0],hours=True,show_plot=True)#,title='Actual acceleration vs. time [Oct-02,Nov-04]',save_plot=True,dpi=1000)
+    # t.plot_acceleration(op.rs[:len(times),:],times-times[0],hours=True,show_plot=True)
+    # theoric_a=t.calculate_theoric_acceleration(psp_rs,times,planets=[pd.venus])
+    # a=t.calculate_acceleration(psp_rs,times)
+    # t.plot_distance(theoric_a,times[0:-2]-times[0],_cb_states=a,days=True)#,title='Difference between theoric and actual acceleration vs. time ($km.s^-1$) [Oct-02,Nov-04]',save_plot=True,dpi=1000)
+
+    # plot apoapse and periapse
+    # t.plot_apoapse_periapse(psp_coes,times-times[0],save_plot=True,days=True,AU=True,title='Apohelie et perihelie en fonction du temps',figsize=(4,4))
+
+    # plot delta v
+    # op.plot_delta_v(days=True,show_plot=True,save_plot=False)
+    
+    # plot orbits
+    # t.plot_orbits([psp_rs,op1.rs,op2.rs],planets=[pd.venus,pd.earth],steps=STEPS,tcs=(spice_date0,spice_date1),labels=['PSP','PSP w/ perts','PSP without perts'])
+    
+    # pao=ao([psp_rs,op1.rs,op2.rs],times,planets=[pd.venus],n_per_frame=n_per_frame,cb=cb,labels=['PARKER SOLAR PROBE','PSP Simulation Perts','PSP Simulation'],fade=False,figsize=figsize,view_init=(90,90))
+    # pao=ao([psp_rs,op.rs[:STEPS,:]],times,planets=[pd.earth,pd.venus],n_per_frame=n_per_frame,cb=cb,labels=['PARKER SOLAR PROBE','Propagated orbit'],fade=False,figsize=figsize,view_init=(90,90))
+    pao=ao([psp_rs],times,planets=[pd.venus],n_per_frame=n_per_frame,cb=cb,labels=['PARKER SOLAR PROBE'],fade=False,figsize=figsize,view_init=(90,90))
+    
+    # launch animation
+    ani=FuncAnimation(fig=pao.fig,func=ao.animation_update,frames=range(pao.n_steps),fargs=(pao,),interval=50)
+    
+    # save animation
+    # ani.save('../data/gifs/PSPbeam1.gif',writer='imagemagick',fps=5,dpi=300)
+    
+    plt.show()
